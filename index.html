@@ -1,0 +1,1036 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Performance Standards Tracker</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Inter:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --standard-color: #c4b832;
+        --elite-color: #2eb5c4;
+        --pro-color: #d4a843;
+        --text-color: #1a1a1a;
+        --bg-color: #f5f5f0;
+        --card-bg: #ffffff;
+        --border-color: #e0e0d5;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Inter", sans-serif;
+        background-color: var(--bg-color);
+        color: var(--text-color);
+        min-height: 100vh;
+        padding: 20px;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+
+      header {
+        text-align: center;
+        margin-bottom: 30px;
+        padding: 20px;
+      }
+
+      h1 {
+        font-family: "UnifrakturMaguntia", cursive;
+        font-size: 3rem;
+        letter-spacing: 2px;
+        margin-bottom: 5px;
+        color: var(--text-color);
+      }
+
+      .subtitle {
+        font-size: 0.9rem;
+        color: #666;
+        letter-spacing: 3px;
+        text-transform: uppercase;
+      }
+
+      .main-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+        align-items: start;
+      }
+
+      .chart-container {
+        background: var(--card-bg);
+        border-radius: 16px;
+        padding: 30px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        position: relative;
+      }
+
+      .chart-wrapper {
+        position: relative;
+        height: 500px;
+        width: 100%;
+      }
+
+      .legend {
+        display: flex;
+        justify-content: center;
+        gap: 20px;
+        margin-top: 15px;
+        flex-wrap: wrap;
+      }
+
+      .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.85rem;
+        font-weight: 600;
+      }
+
+      .legend-color {
+        width: 20px;
+        height: 3px;
+        border-radius: 2px;
+      }
+
+      .inputs-container {
+        background: var(--card-bg);
+        border-radius: 16px;
+        padding: 30px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      }
+
+      .inputs-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid var(--border-color);
+      }
+
+      .inputs-header h2 {
+        font-size: 1.3rem;
+        font-weight: 700;
+      }
+
+      .name-input {
+        font-family: "Inter", sans-serif;
+        font-size: 1rem;
+        border: none;
+        border-bottom: 2px solid var(--text-color);
+        background: transparent;
+        padding: 5px 10px;
+        width: 200px;
+        outline: none;
+        font-weight: 600;
+      }
+
+      .input-group {
+        margin-bottom: 20px;
+        padding: 15px;
+        background: var(--bg-color);
+        border-radius: 12px;
+        transition:
+          transform 0.2s,
+          box-shadow 0.2s;
+      }
+
+      .input-group:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      }
+
+      .input-label {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+      }
+
+      .input-label span {
+        font-weight: 600;
+        font-size: 0.95rem;
+      }
+
+      .input-label small {
+        color: #888;
+        font-size: 0.75rem;
+      }
+
+      .input-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 10px;
+        align-items: center;
+      }
+
+      .input-field {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .input-field label {
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: #888;
+        font-weight: 600;
+      }
+
+      .input-field input {
+        padding: 10px;
+        border: 2px solid var(--border-color);
+        border-radius: 8px;
+        font-family: "Inter", sans-serif;
+        font-size: 0.9rem;
+        font-weight: 600;
+        text-align: center;
+        transition: border-color 0.2s;
+        width: 100%;
+      }
+
+      .input-field input:focus {
+        outline: none;
+        border-color: var(--elite-color);
+      }
+
+      .input-field.current input {
+        border-color: var(--elite-color);
+        background: rgba(46, 181, 196, 0.05);
+      }
+
+      .standards-table {
+        margin-top: 30px;
+        background: var(--card-bg);
+        border-radius: 16px;
+        padding: 30px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        overflow-x: auto;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.9rem;
+      }
+
+      th,
+      td {
+        padding: 12px 15px;
+        text-align: left;
+        border-bottom: 1px solid var(--border-color);
+      }
+
+      th {
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-size: 0.8rem;
+        color: #666;
+        background: var(--bg-color);
+      }
+
+      td:first-child {
+        font-weight: 600;
+      }
+
+      .tier-standard {
+        color: var(--standard-color);
+        font-weight: 700;
+      }
+      .tier-elite {
+        color: var(--elite-color);
+        font-weight: 700;
+      }
+      .tier-pro {
+        color: var(--pro-color);
+        font-weight: 700;
+      }
+
+      .status-badge {
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+
+      .status-standard {
+        background: rgba(196, 184, 50, 0.15);
+        color: #8a7d1a;
+      }
+      .status-elite {
+        background: rgba(46, 181, 196, 0.15);
+        color: #1a7a85;
+      }
+      .status-pro {
+        background: rgba(212, 168, 67, 0.15);
+        color: #8a6d1f;
+      }
+      .status-none {
+        background: #f0f0f0;
+        color: #999;
+      }
+
+      .progress-bar {
+        width: 100%;
+        height: 6px;
+        background: #e0e0e0;
+        border-radius: 3px;
+        margin-top: 8px;
+        overflow: hidden;
+      }
+
+      .progress-fill {
+        height: 100%;
+        border-radius: 3px;
+        transition: width 0.5s ease;
+      }
+
+      @media (max-width: 900px) {
+        .main-grid {
+          grid-template-columns: 1fr;
+        }
+        h1 {
+          font-size: 2rem;
+        }
+        .chart-wrapper {
+          height: 400px;
+        }
+      }
+
+      .save-btn {
+        background: var(--text-color);
+        color: white;
+        border: none;
+        padding: 12px 24px;
+        border-radius: 8px;
+        font-family: "Inter", sans-serif;
+        font-weight: 600;
+        cursor: pointer;
+        transition: opacity 0.2s;
+      }
+
+      .save-btn:hover {
+        opacity: 0.85;
+      }
+
+      .height-input {
+        margin-bottom: 20px;
+        padding: 15px;
+        background: #e8e8e0;
+        border-radius: 12px;
+      }
+
+      .height-input label {
+        font-weight: 600;
+        margin-right: 10px;
+      }
+
+      .height-input input {
+        padding: 8px 12px;
+        border: 2px solid var(--border-color);
+        border-radius: 6px;
+        font-family: "Inter", sans-serif;
+        font-weight: 600;
+        width: 80px;
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1>Performance Standards</h1>
+        <div class="subtitle">Track Your Progress</div>
+      </header>
+
+      <div class="main-grid">
+        <div class="chart-container">
+          <div class="chart-wrapper">
+            <canvas id="radarChart"></canvas>
+          </div>
+          <div class="legend">
+            <div class="legend-item">
+              <div
+                class="legend-color"
+                style="background: var(--standard-color)"
+              ></div>
+              <span>The Standard</span>
+            </div>
+            <div class="legend-item">
+              <div
+                class="legend-color"
+                style="background: var(--elite-color)"
+              ></div>
+              <span>Elite</span>
+            </div>
+            <div class="legend-item">
+              <div
+                class="legend-color"
+                style="background: var(--pro-color)"
+              ></div>
+              <span>Be A Pro</span>
+            </div>
+            <div class="legend-item">
+              <div class="legend-color" style="background: #ff6b6b"></div>
+              <span>You</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="inputs-container">
+          <div class="inputs-header">
+            <h2>Your Stats</h2>
+            <input
+              type="text"
+              class="name-input"
+              id="userName"
+              placeholder="YOUR NAME"
+              value=""
+            />
+          </div>
+
+          <div class="height-input">
+            <label>Your Height (inches):</label>
+            <input
+              type="number"
+              id="userHeight"
+              value="70"
+              min="48"
+              max="96"
+              onchange="updateChart()"
+            />
+            <small style="color: #888; margin-left: 10px"
+              >Used for Broad Jump calculation</small
+            >
+          </div>
+
+          <div id="inputsList"></div>
+
+          <div style="display: flex; gap: 10px; margin-top: 10px">
+            <button class="save-btn" onclick="saveData()">Save Progress</button>
+            <button
+              class="save-btn"
+              style="background: var(--elite-color)"
+              onclick="downloadChart()"
+            >
+              Download Chart PNG
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="standards-table">
+        <table>
+          <thead>
+            <tr>
+              <th>Exercise</th>
+              <th>Unit</th>
+              <th>Your Best</th>
+              <th>The Standard</th>
+              <th>Elite</th>
+              <th>Be A Pro</th>
+              <th>Current Tier</th>
+            </tr>
+          </thead>
+          <tbody id="standardsTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <script>
+      const exercises = [
+        {
+          id: "broadJump",
+          name: "Broad Jump",
+          unit: "inches",
+          description: "Height + inches for distance",
+          standard: 0,
+          elite: 12,
+          pro: 24,
+          isHeightBased: true,
+          higherIsBetter: true,
+        },
+        {
+          id: "benchPress",
+          name: "Bench Press",
+          unit: "reps",
+          description: "BW for reps",
+          standard: 10,
+          elite: 15,
+          pro: 20,
+          isHeightBased: false,
+          higherIsBetter: true,
+        },
+        {
+          id: "pullUps",
+          name: "Pull-ups",
+          unit: "reps",
+          description: "Reps",
+          standard: 10,
+          elite: 15,
+          pro: 20,
+          isHeightBased: false,
+          higherIsBetter: true,
+        },
+        {
+          id: "trapBarDeadlift",
+          name: "Trap Bar Deadlift",
+          unit: "x BW",
+          description: "BW x % for 5 reps",
+          standard: 1.5,
+          elite: 1.75,
+          pro: 2.0,
+          isHeightBased: false,
+          higherIsBetter: true,
+        },
+        {
+          id: "plank",
+          name: "Plank",
+          unit: "time",
+          description: "Time (MM:SS)",
+          standard: 120,
+          elite: 150,
+          pro: 180,
+          isHeightBased: false,
+          higherIsBetter: true,
+        },
+        {
+          id: "farmersCarry",
+          name: "Farmer's Carry",
+          unit: "feet",
+          description: "BW for distance in feet",
+          standard: 175,
+          elite: 225,
+          pro: 250,
+          isHeightBased: false,
+          higherIsBetter: true,
+        },
+        {
+          id: "run800m",
+          name: "800 Meter Run",
+          unit: "time",
+          description: "Time (MM:SS)",
+          standard: 195,
+          elite: 180,
+          pro: 165,
+          isHeightBased: false,
+          higherIsBetter: false,
+        },
+      ];
+
+      let chart;
+      let userData = {};
+
+      function loadData() {
+        const saved = localStorage.getItem("performanceStandards");
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          userData = parsed.data || {};
+          document.getElementById("userName").value = parsed.name || "";
+          document.getElementById("userHeight").value = parsed.height || 70;
+        }
+      }
+
+      function saveData() {
+        const dataToSave = {
+          name: document.getElementById("userName").value,
+          height: document.getElementById("userHeight").value,
+          data: userData,
+          date: new Date().toISOString(),
+        };
+        localStorage.setItem(
+          "performanceStandards",
+          JSON.stringify(dataToSave),
+        );
+        alert("Progress saved!");
+      }
+
+      function formatTime(seconds) {
+        const m = Math.floor(seconds / 60);
+        const s = seconds % 60;
+        return `${m}:${s.toString().padStart(2, "0")}`;
+      }
+
+      function parseTime(timeStr) {
+        if (!timeStr) return 0;
+        const parts = timeStr.split(":");
+        if (parts.length === 2) {
+          return parseInt(parts[0]) * 60 + parseInt(parts[1]);
+        }
+        return parseInt(timeStr) || 0;
+      }
+
+      function createInputs() {
+        const container = document.getElementById("inputsList");
+        container.innerHTML = "";
+
+        exercises.forEach((ex) => {
+          const group = document.createElement("div");
+          group.className = "input-group";
+
+          const currentVal = userData[ex.id] || "";
+
+          let inputHtml = "";
+          if (ex.unit === "time") {
+            inputHtml = `
+                        <div class="input-field current">
+                            <label>Your Time (MM:SS)</label>
+                            <input type="text" id="${ex.id}" value="${currentVal}" placeholder="2:30" onchange="updateUserData('${ex.id}', this.value)">
+                        </div>
+                    `;
+          } else if (ex.isHeightBased) {
+            inputHtml = `
+                        <div class="input-field current">
+                            <label>Your Distance (inches)</label>
+                            <input type="number" id="${ex.id}" value="${currentVal}" placeholder="${ex.standard + parseInt(document.getElementById("userHeight").value)}" onchange="updateUserData('${ex.id}', this.value)">
+                        </div>
+                    `;
+          } else {
+            inputHtml = `
+                        <div class="input-field current">
+                            <label>Your Best</label>
+                            <input type="number" id="${ex.id}" value="${currentVal}" step="0.1" onchange="updateUserData('${ex.id}', this.value)">
+                        </div>
+                    `;
+          }
+
+          group.innerHTML = `
+                    <div class="input-label">
+                        <span>${ex.name}</span>
+                        <small>${ex.description}</small>
+                    </div>
+                    <div class="input-row">
+                        <div class="input-field">
+                            <label>Standard</label>
+                            <input type="text" value="${ex.isHeightBased ? "Height" : ex.unit === "time" ? formatTime(ex.standard) : ex.standard}" readonly tabindex="-1">
+                        </div>
+                        <div class="input-field">
+                            <label>Elite</label>
+                            <input type="text" value="${ex.isHeightBased ? "Height+12" : ex.unit === "time" ? formatTime(ex.elite) : ex.elite}" readonly tabindex="-1">
+                        </div>
+                        <div class="input-field">
+                            <label>Be A Pro</label>
+                            <input type="text" value="${ex.isHeightBased ? "Height+24" : ex.unit === "time" ? formatTime(ex.pro) : ex.pro}" readonly tabindex="-1">
+                        </div>
+                    </div>
+                    <div style="margin-top: 10px;">
+                        ${inputHtml}
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-${ex.id}" style="width: 0%; background: var(--standard-color);"></div>
+                    </div>
+                `;
+
+          container.appendChild(group);
+        });
+      }
+
+      function updateUserData(id, value) {
+        userData[id] = value;
+        updateChart();
+      }
+
+      function getNormalizedValue(ex, userValue) {
+        const height =
+          parseInt(document.getElementById("userHeight").value) || 70;
+
+        let val = parseFloat(userValue);
+        if (ex.unit === "time") {
+          val = parseTime(userValue);
+        }
+
+        if (isNaN(val)) return 0;
+
+        let standard = ex.standard;
+        let elite = ex.elite;
+        let pro = ex.pro;
+
+        if (ex.isHeightBased) {
+          standard = height;
+          elite = height + 12;
+          pro = height + 24;
+        }
+
+        if (ex.higherIsBetter) {
+          if (val >= pro) return 100;
+          if (val >= elite) return 66 + ((val - elite) / (pro - elite)) * 34;
+          if (val >= standard)
+            return 33 + ((val - standard) / (elite - standard)) * 33;
+          return Math.max(0, (val / standard) * 33);
+        } else {
+          if (val <= pro) return 100;
+          if (val <= elite) return 66 + ((elite - val) / (elite - pro)) * 34;
+          if (val <= standard)
+            return 33 + ((standard - val) / (standard - elite)) * 33;
+          return Math.max(0, ((standard * 1.5 - val) / (standard * 0.5)) * 33);
+        }
+      }
+
+      function getTier(ex, userValue) {
+        const height =
+          parseInt(document.getElementById("userHeight").value) || 70;
+        let val = parseFloat(userValue);
+        if (ex.unit === "time") val = parseTime(userValue);
+        if (isNaN(val)) return "none";
+
+        let standard = ex.isHeightBased ? height : ex.standard;
+        let elite = ex.isHeightBased ? height + 12 : ex.elite;
+        let pro = ex.isHeightBased ? height + 24 : ex.pro;
+
+        if (ex.higherIsBetter) {
+          if (val >= pro) return "pro";
+          if (val >= elite) return "elite";
+          if (val >= standard) return "standard";
+        } else {
+          if (val <= pro) return "pro";
+          if (val <= elite) return "elite";
+          if (val <= standard) return "standard";
+        }
+        return "none";
+      }
+
+      function updateChart() {
+        const height =
+          parseInt(document.getElementById("userHeight").value) || 70;
+
+        const standardData = exercises.map((ex) => {
+          if (ex.isHeightBased) return 33;
+          return 33;
+        });
+
+        const eliteData = exercises.map((ex) => {
+          if (ex.isHeightBased) return 66;
+          return 66;
+        });
+
+        const proData = exercises.map((ex) => {
+          if (ex.isHeightBased) return 100;
+          return 100;
+        });
+
+        const userDataValues = exercises.map((ex) => {
+          return getNormalizedValue(ex, userData[ex.id]);
+        });
+
+        exercises.forEach((ex) => {
+          const progress = getNormalizedValue(ex, userData[ex.id]);
+          const bar = document.getElementById(`progress-${ex.id}`);
+          if (bar) {
+            bar.style.width = progress + "%";
+            if (progress >= 100) bar.style.background = "var(--pro-color)";
+            else if (progress >= 66)
+              bar.style.background = "var(--elite-color)";
+            else if (progress >= 33)
+              bar.style.background = "var(--standard-color)";
+            else bar.style.background = "#ccc";
+          }
+        });
+
+        updateTable();
+
+        if (chart) {
+          chart.data.datasets[3].data = userDataValues;
+          chart.update();
+        }
+      }
+
+      function updateTable() {
+        const tbody = document.getElementById("standardsTableBody");
+        tbody.innerHTML = "";
+
+        exercises.forEach((ex) => {
+          const tier = getTier(ex, userData[ex.id]);
+          const tierClass = `status-${tier}`;
+          const tierText = tier === "none" ? "Not Met" : tier;
+
+          let displayValue = userData[ex.id] || "-";
+          if (ex.unit === "time" && userData[ex.id]) {
+            displayValue = formatTime(parseTime(userData[ex.id]));
+          }
+
+          const height =
+            parseInt(document.getElementById("userHeight").value) || 70;
+
+          const row = document.createElement("tr");
+          row.innerHTML = `
+                    <td>${ex.name}<br><small style="color:#888">${ex.description}</small></td>
+                    <td>${ex.unit === "time" ? "MM:SS" : ex.unit}</td>
+                    <td><strong>${displayValue}</strong></td>
+                    <td class="tier-standard">${ex.isHeightBased ? height + '"' : ex.unit === "time" ? formatTime(ex.standard) : ex.standard}</td>
+                    <td class="tier-elite">${ex.isHeightBased ? height + 12 + '"' : ex.unit === "time" ? formatTime(ex.elite) : ex.elite}</td>
+                    <td class="tier-pro">${ex.isHeightBased ? height + 24 + '"' : ex.unit === "time" ? formatTime(ex.pro) : ex.pro}</td>
+                    <td><span class="status-badge ${tierClass}">${tierText}</span></td>
+                `;
+          tbody.appendChild(row);
+        });
+      }
+
+      function downloadChart() {
+        const canvas = document.getElementById("radarChart");
+
+        const tempCanvas = document.createElement("canvas");
+        const tempCtx = tempCanvas.getContext("2d");
+
+        const topPadding = 60;
+        const tablePadding = 40;
+        const rowHeight = 28;
+        const colWidths = [180, 100, 100, 100, 100];
+        const tableWidth = colWidths.reduce((a, b) => a + b, 0);
+        const tableHeight = (exercises.length + 1) * rowHeight + 20;
+
+        tempCanvas.width = Math.max(canvas.width, tableWidth + 40);
+        tempCanvas.height =
+          canvas.height + topPadding + tablePadding + tableHeight;
+
+        tempCtx.fillStyle = "#ffffff";
+        tempCtx.fillRect(0, 0, tempCanvas.width, tempCanvas.height);
+
+        // Draw title
+        const name =
+          document.getElementById("userName").value || "Performance Standards";
+        tempCtx.font = "bold 28px Inter, sans-serif";
+        tempCtx.fillStyle = "#1a1a1a";
+        tempCtx.textAlign = "center";
+        tempCtx.textBaseline = "middle";
+        tempCtx.fillText(name, tempCanvas.width / 2, topPadding / 2);
+
+        // Draw chart
+        const chartX = (tempCanvas.width - canvas.width) / 2;
+        tempCtx.drawImage(canvas, chartX, topPadding);
+
+        // Draw table below chart
+        const tableY = topPadding + canvas.height + tablePadding;
+        const tableX = (tempCanvas.width - tableWidth) / 2;
+
+        // Table header background
+        tempCtx.fillStyle = "#f5f5f0";
+        tempCtx.fillRect(tableX, tableY, tableWidth, rowHeight);
+
+        // Header text
+        tempCtx.font = "bold 12px Inter, sans-serif";
+        tempCtx.fillStyle = "#1a1a1a";
+        tempCtx.textAlign = "left";
+        tempCtx.textBaseline = "middle";
+
+        const headers = ["Exercise", "You", "Standard", "Elite", "Pro"];
+        let colX = tableX + 10;
+        headers.forEach((h, i) => {
+          tempCtx.fillText(h, colX, tableY + rowHeight / 2);
+          colX += colWidths[i];
+        });
+
+        // Header bottom border
+        tempCtx.strokeStyle = "#1a1a1a";
+        tempCtx.lineWidth = 2;
+        tempCtx.beginPath();
+        tempCtx.moveTo(tableX, tableY + rowHeight);
+        tempCtx.lineTo(tableX + tableWidth, tableY + rowHeight);
+        tempCtx.stroke();
+
+        // Table rows
+        const height =
+          parseInt(document.getElementById("userHeight").value) || 70;
+
+        exercises.forEach((ex, i) => {
+          const rowY = tableY + (i + 1) * rowHeight;
+
+          // Alternating row background
+          if (i % 2 === 1) {
+            tempCtx.fillStyle = "#fafafa";
+            tempCtx.fillRect(tableX, rowY, tableWidth, rowHeight);
+          }
+
+          // Row border
+          tempCtx.strokeStyle = "#e0e0d5";
+          tempCtx.lineWidth = 1;
+          tempCtx.beginPath();
+          tempCtx.moveTo(tableX, rowY + rowHeight);
+          tempCtx.lineTo(tableX + tableWidth, rowY + rowHeight);
+          tempCtx.stroke();
+
+          // Get values
+          let userVal = userData[ex.id] || "-";
+          if (ex.unit === "time" && userData[ex.id]) {
+            userVal = formatTime(parseTime(userData[ex.id]));
+          }
+
+          let stdVal = ex.isHeightBased
+            ? height + " cm"
+            : ex.unit === "time"
+              ? formatTime(ex.standard)
+              : ex.standard;
+          let eliteVal = ex.isHeightBased
+            ? height + 30 + " cm"
+            : ex.unit === "time"
+              ? formatTime(ex.elite)
+              : ex.elite;
+          let proVal = ex.isHeightBased
+            ? height + 60 + " cm"
+            : ex.unit === "time"
+              ? formatTime(ex.pro)
+              : ex.pro;
+
+          // Tier color
+          const tier = getTier(ex, userData[ex.id]);
+          let tierColor = "#999";
+          if (tier === "standard") tierColor = "#c4b832";
+          if (tier === "elite") tierColor = "#2eb5c4";
+          if (tier === "pro") tierColor = "#d4a843";
+
+          // Draw cells
+          tempCtx.font = "12px Inter, sans-serif";
+          tempCtx.fillStyle = "#1a1a1a";
+
+          colX = tableX + 10;
+          tempCtx.fillText(ex.name, colX, rowY + rowHeight / 2);
+          colX += colWidths[0];
+
+          tempCtx.fillStyle = tierColor;
+          tempCtx.font = "bold 12px Inter, sans-serif";
+          tempCtx.fillText(userVal, colX, rowY + rowHeight / 2);
+          colX += colWidths[1];
+
+          tempCtx.fillStyle = "#888";
+          tempCtx.font = "12px Inter, sans-serif";
+          tempCtx.fillText(stdVal, colX, rowY + rowHeight / 2);
+          colX += colWidths[2];
+
+          tempCtx.fillText(eliteVal, colX, rowY + rowHeight / 2);
+          colX += colWidths[3];
+
+          tempCtx.fillText(proVal, colX, rowY + rowHeight / 2);
+        });
+
+        const link = document.createElement("a");
+        link.download =
+          "performance-standards-" +
+          (name.replace(/\s+/g, "-").toLowerCase() || "chart") +
+          ".png";
+        link.href = tempCanvas.toDataURL("image/png");
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      }
+
+      function initChart() {
+        const ctx = document.getElementById("radarChart").getContext("2d");
+
+        const labels = exercises.map((ex) => ex.name);
+
+        chart = new Chart(ctx, {
+          type: "radar",
+          data: {
+            labels: labels,
+            datasets: [
+              {
+                label: "The Standard",
+                data: [33, 33, 33, 33, 33, 33, 33],
+                borderColor: "rgba(196, 184, 50, 0.8)",
+                backgroundColor: "rgba(196, 184, 50, 0.1)",
+                borderWidth: 2,
+                pointRadius: 0,
+                order: 3,
+              },
+              {
+                label: "Elite",
+                data: [66, 66, 66, 66, 66, 66, 66],
+                borderColor: "rgba(46, 181, 196, 0.8)",
+                backgroundColor: "rgba(46, 181, 196, 0.1)",
+                borderWidth: 2,
+                pointRadius: 0,
+                order: 2,
+              },
+              {
+                label: "Be A Pro",
+                data: [100, 100, 100, 100, 100, 100, 100],
+                borderColor: "rgba(212, 168, 67, 0.8)",
+                backgroundColor: "rgba(212, 168, 67, 0.1)",
+                borderWidth: 2,
+                pointRadius: 0,
+                order: 1,
+              },
+              {
+                label: "You",
+                data: [0, 0, 0, 0, 0, 0, 0],
+                borderColor: "rgba(255, 107, 107, 1)",
+                backgroundColor: "rgba(255, 107, 107, 0.2)",
+                borderWidth: 3,
+                pointBackgroundColor: "rgba(255, 107, 107, 1)",
+                pointBorderColor: "#fff",
+                pointRadius: 5,
+                pointHoverRadius: 7,
+                order: 0,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              r: {
+                beginAtZero: true,
+                max: 100,
+                ticks: {
+                  display: false,
+                  stepSize: 33,
+                },
+                grid: {
+                  color: "rgba(0, 0, 0, 0.1)",
+                },
+                angleLines: {
+                  color: "rgba(0, 0, 0, 0.1)",
+                },
+                pointLabels: {
+                  font: {
+                    size: 11,
+                    family: "Inter",
+                    weight: "600",
+                  },
+                  color: "#333",
+                },
+              },
+            },
+            plugins: {
+              legend: {
+                display: false,
+              },
+              tooltip: {
+                callbacks: {
+                  label: function (context) {
+                    const ex = exercises[context.dataIndex];
+                    const val = userData[ex.id];
+                    if (context.dataset.label === "You" && val) {
+                      return `You: ${val} ${ex.unit}`;
+                    }
+                    return context.dataset.label;
+                  },
+                },
+              },
+            },
+          },
+        });
+      }
+
+      loadData();
+      createInputs();
+      initChart();
+      updateChart();
+    </script>
+  </body>
+</html>
